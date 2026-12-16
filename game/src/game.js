@@ -608,8 +608,8 @@ function stageShot(name) {
     startScene(3);
     clickSpread(['moon', 'curtain', 'teacup']);
     state.timeLeft = 58;
-    state.score = 475;
-    state.streak = 3;
+    // Score/streak stay as guess() earned them: 3 finds at streak
+    // 1/2/3 = 115+130+145 = 390, streak x3.
   } else if (name === 'complete') {
     startScene(7);
     scene().diffs.forEach((k, i) => clickKind(k, i % 2 ? RIGHT_X : LEFT_X));
@@ -620,8 +620,8 @@ function stageShot(name) {
     startScene(0);
     clickSpread(['suitcase', 'poster', 'cat']);
     state.timeLeft = 71;
-    state.score = 490;
-    state.streak = 3;
+    // Score/streak stay as guess() earned them: 3 finds at streak
+    // 1/2/3 = 115+130+145 = 390, streak x3.
   }
   state.lastTick = performance.now();
 }
