@@ -78,15 +78,18 @@ function panelPoint(panelX, kind) {
   return { x: panelX + s.x * PANEL_W, y: PANEL_Y + s.y * PANEL_H, r: s.r * PANEL_W };
 }
 
-function spawnSparks(x, y) {
-  const colors = ['#ffd97a', '#ffb45a', '#fff3c4', '#ff8fab', '#ffffff'];
-  for (let i = 0; i < 26; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 40 + Math.random() * 130;
+// A find earns only a sparse ring of tiny sparks on the marker's rim:
+// the found object itself stays fully visible, full-size and shrunk.
+function spawnSparks(x, y, r) {
+  const colors = ['#ffd97a', '#ffb45a', '#fff3c4'];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + Math.random() * 0.3;
+    const sp = 26 + Math.random() * 34;
     state.particles.push({
-      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
-      life: 0.9 + Math.random() * 0.5, age: 0,
-      color: colors[i % colors.length], size: 3 + Math.random() * 5,
+      x: x + Math.cos(a) * r * 0.72, y: y + Math.sin(a) * r * 0.72,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 26,
+      life: 0.7 + Math.random() * 0.3, age: 0,
+      color: colors[i % colors.length], size: 1.8 + Math.random() * 1.4,
       rot: Math.random() * Math.PI,
     });
   }
@@ -119,9 +122,12 @@ export function guess(x, y) {
       if (state.hintKind === kind) state.hintKind = null;
       for (const px of [LEFT_X, RIGHT_X]) {
         const p = panelPoint(px, kind);
-        spawnSparks(p.x, p.y);
+        spawnSparks(p.x, p.y, p.r);
       }
-      floater(x, y - 18, '+4s LAMP LIT', '#b57e22');
+      // Float the reward clear of the marker, into the empty wall above
+      // the bunk and left of the poster, never on the object or caption.
+      const fx = Math.max(panelX + 92, Math.min(panelX + PANEL_W - 92, x - 95));
+      floater(fx, Math.max(PANEL_Y + 30, y - s.r * PANEL_W + 2), '+4s LAMP LIT', '#ffd97a');
       playFind(state.streak);
       announce(`Found. ${remaining()} changes remain in this car.`);
       if (remaining() === 0) completeScene();
@@ -135,7 +141,7 @@ export function guess(x, y) {
   state.gloom = Math.min(1, state.gloom + 0.55);
   state.shake = 7;
   state.missMarks.push({ x, y, age: 0 });
-  floater(x, y - 18, '-6s WHISTLE', '#c0392b');
+  floater(x, y - 34, '-6s WHISTLE', '#ff9a8a');
   playMiss();
   announce(`Not a change. ${remaining()} remain.`);
   if (state.timeLeft <= 0) timeUp();
@@ -312,18 +318,20 @@ function drawMarkers(now) {
   for (const kind of state.found) {
     for (const px of [LEFT_X, RIGHT_X]) {
       const p = panelPoint(px, kind);
+      // Ring hugs the object centre and stops short of the poster's
+      // caption line, so NIGHT LINE / THE PASS stay clean below it.
       ctx.strokeStyle = '#ffcf3f';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 0.78, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * 0.68, 0, Math.PI * 2);
       ctx.stroke();
       ctx.strokeStyle = 'rgba(28,33,56,0.85)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 0.78 + 4, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * 0.68 + 4, 0, Math.PI * 2);
       ctx.stroke();
-      const bx = p.x + p.r * 0.55;
-      const by = p.y - p.r * 0.55;
+      const bx = p.x + p.r * 0.50;
+      const by = p.y - p.r * 0.50;
       ctx.fillStyle = '#2e9e5b';
       ctx.beginPath();
       ctx.arc(bx, by, 13, 0, Math.PI * 2);
@@ -379,15 +387,21 @@ function drawEffects() {
   }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center';
-  ctx.font = 'bold 24px Georgia, serif';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 22px Georgia, serif';
   for (const f of state.floaters) {
     ctx.globalAlpha = Math.max(0, 1 - f.age / 1.25);
+    const y = f.y - f.age * 40;
+    // Dark pill backing: the reward label reads over any berth art.
+    const tw = ctx.measureText(f.text).width;
+    ctx.fillStyle = 'rgba(28,33,56,0.92)';
+    roundRect(f.x - tw / 2 - 14, y - 17, tw + 28, 34, 17);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,217,122,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = f.color;
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 4;
-    const y = f.y - f.age * 46;
-    ctx.strokeText(f.text, f.x, y);
-    ctx.fillText(f.text, f.x, y);
+    ctx.fillText(f.text, f.x, y + 1);
   }
   ctx.globalAlpha = 1;
 

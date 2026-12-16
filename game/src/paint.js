@@ -569,12 +569,13 @@ export function paintPanel(ctx, px, py, pw, ph, scene, mutated, timeMs) {
       ctx.closePath();
       ctx.fill();
     }
+    // Caption sits low on the poster, clear of the found-marker ring.
     ctx.fillStyle = '#fff6e0';
-    ctx.font = `bold ${Math.round(U * 2.5)}px Georgia, serif`;
+    ctx.font = `bold ${Math.round(U * 2.4)}px Georgia, serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(has('poster') ? 'THE PASS' : 'NIGHT LINE', cx, cy + ph2 * 0.36);
-    ctx.fillRect(cx - pw2 * 0.30, cy + ph2 * 0.44, pw2 * 0.60, 3);
+    ctx.fillText(has('poster') ? 'THE PASS' : 'NIGHT LINE', cx, cy + ph2 * 0.405);
+    ctx.fillRect(cx - pw2 * 0.30, cy + ph2 * 0.465, pw2 * 0.60, 3);
   }
 
   // Car number plate beside the poster.
